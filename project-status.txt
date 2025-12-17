@@ -1,0 +1,203 @@
+Project Status and Requirements Comparison
+
+1. Original Requirements vs Implementation
+
+1.1 Backend Requirements
+
+1.1.1 Implemented Features
+
+1. NestJS Server
+   - Implemented a NestJS backend using TypeScript.
+   - Structured into modules, controllers, services, and strategies.
+
+2. Country Lookup Endpoint
+   - Implemented GET /api/country/:name.
+   - Returns the country's full (official) name.
+   - Returns the population.
+   - Returns a list of official currencies, each including:
+       - Currency code.
+       - Currency name.
+       - Exchange rate relative to USD.
+   - Uses the REST Countries API for country data.
+
+3. JWT Authentication
+   - Implemented POST /api/login to authenticate a user.
+   - Generates JWT access tokens on successful login.
+   - Validates tokens using a Passport JWT strategy.
+   - Protects the /api/country/:name endpoint with AuthGuard('jwt').
+
+4. Rate Limiting
+   - Implemented global rate limiting with @nestjs/throttler.
+   - Configured at 30 requests per minute per client.
+   - Applied uniformly to all endpoints.
+
+5. External APIs
+   - Integrated REST Countries API for country details.
+   - Integrated Fixer.io for latest exchange rates.
+   - Included error handling when external APIs fail or return invalid data.
+
+6. API Documentation
+   - Enabled Swagger/OpenAPI documentation.
+   - Exposed API documentation at /api/docs.
+   - Documented request and response models for main endpoints.
+
+1.2 Frontend Requirements
+
+1.2.1 Implemented Features
+
+1. Remix/React Router v6 Application
+   - Implemented a React Router v6 SPA for the frontend.
+   - Defined routes for:
+       - /login (public).
+       - / (home, protected).
+   - Added route guards:
+       - Redirects unauthenticated users from / to /login.
+       - Redirects authenticated users from /login to /.
+
+2. Bootstrap User Interface
+   - Integrated Bootstrap 5 as the UI framework.
+   - Implemented a minimal, functional, and responsive layout.
+   - Used Bootstrap components (cards, forms, buttons, alerts, etc.).
+
+3. Country Search and List
+   - Implemented a search form for country names.
+   - On search:
+       - Calls the backend /api/country/:name endpoint.
+       - Adds the returned country to an in-memory list.
+   - For each country in the list, displays:
+       - Full country name.
+       - Population (formatted).
+       - Each currency with:
+           - Code.
+           - Name.
+           - Exchange rate (1 USD = X CODE).
+   - Prevents the same country from being added more than once.
+   - Allows removal of a country from the list.
+
+4. Currency Conversion
+   - Implemented an input for an amount in USD.
+   - For each country and each of its currencies:
+       - Calculates the converted amount using the backend-provided rate.
+       - Displays the converted value next to the currency when a USD amount is present.
+
+5. Rate Limiting Awareness
+   - Frontend designed to:
+       - Avoid redundant requests (for example, disallowing duplicate countries).
+       - Surface server errors in the UI.
+   - While there is no explicit rate-limit banner, the UX helps reduce unnecessary calls.
+
+6. Authentication
+   - Implemented a login page that:
+       - Accepts username or email and password.
+       - Calls POST /api/login.
+   - On successful login:
+       - Stores the JWT token (in localStorage).
+       - Redirects to the home page.
+   - On logout:
+       - Clears the token.
+       - Redirects back to /login.
+   - The frontend checks authentication state on navigation and protects routes accordingly.
+
+2. Additional Work Completed Beyond the Original Requirements
+
+1. Testing
+   - Added backend unit tests for:
+       - AppService (login, country lookup, and exchange rate logic).
+       - AppController.
+       - JwtStrategy.
+   - Added an end-to-end test to verify the root endpoint.
+   - Organised backend tests into:
+       - test/unit
+       - test/e2e
+   - Added Jest configuration files for unit and e2e testing.
+
+2. Code Quality and Tooling
+   - Backend:
+       - ESLint configuration for TypeScript.
+       - Prettier configuration.
+   - Frontend:
+       - Prettier integration with format and format:check scripts.
+   - Consistent code style enforced across the project.
+
+3. Documentation
+   - Root README describing:
+       - Project overview.
+       - Structure (backend and frontend).
+       - Setup and run instructions.
+       - Environment variables and external APIs used.
+   - Backend README explaining:
+       - Features.
+       - Environment variables (including Fixer.io key and JWT secret).
+       - Commands for development, production, and tests.
+   - Frontend README describing:
+       - Features.
+       - Tech stack.
+       - Dev and build commands.
+   - Test/README describing:
+       - Test folder structure (unit, integration, e2e).
+       - How to run different test suites.
+
+4. Developer Experience and Utilities
+   - Vite proxy in the frontend to route /api requests automatically to the backend.
+   - A user-creation script in the backend to seed users into the JSON-based store.
+   - Hot-reload development setups for both backend and frontend.
+
+5. User Interface Enhancements
+   - Exchange rate displayed explicitly for each currency (“1 USD = X CODE”).
+   - Population and numeric values formatted for readability.
+   - Loading and error states clearly surfaced in the UI.
+   - Clean, minimal design that focuses on core functionality.
+
+3. Future Improvements(that might have require more time)
+
+3.1 High-Priority Improvements
+
+1. Security Enhancements
+   - Replace plain-text password storage with a secure hashing mechanism (for example, bcrypt).
+   - Strengthen input validation and sanitisation for all endpoints.
+
+2. Error Handling and User Feedback
+   - Provide explicit user messages when rate-limited (HTTP 429).
+   - Add toast notifications for success and error conditions.
+
+3. Data Persistence on the Frontend
+   - Persist the country list in localStorage so that it survives page reloads.
+   - Persist the last-entered USD amount.
+
+4. Performance Optimisation
+   - Cache country data once fetched to avoid repeating the same lookup.
+   - Debounce for country search submissions to avoid rapid repeated calls.
+
+3.2 Medium-Priority Improvements
+
+5. User Experience
+   - Add autocomplete or typeahead suggestions for country names.
+   - Show country flags where possible.
+  
+
+6. Additional Currency Features
+   - Support viewing historical exchange rates for selected countries.
+   - Show a timestamp indicating when exchange rates were last updated.
+
+7. Backend Architecture
+   - Replace the JSON file with a proper database (for example, PostgreSQL).
+   - Add endpoints and flows for:
+       - User registration.
+       - Password reset.
+       - Refresh tokens for longer-lived sessions.
+   - Add caching of external API responses to reduce latency and cost.
+
+
+3.3 Low-Priority or Optional Improvements
+
+8. Observability and Analytics
+   - Structured logging and centralised log collection.
+   - Error tracking with a service such as Sentry.
+   
+9. DevOps and Deployment
+   - Containerise backend and frontend with Docker.
+   - Provide Docker Compose for local multi-service development.
+
+10. Documentation
+   - Add API versioning documentation and strategy.
+   

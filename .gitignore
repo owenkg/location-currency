@@ -1,0 +1,13 @@
+# IntelliJ / JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# MacOS
+.DS_Store
+
+# Node modules (in case new packages are added at root)
+node_modules/
+
+
